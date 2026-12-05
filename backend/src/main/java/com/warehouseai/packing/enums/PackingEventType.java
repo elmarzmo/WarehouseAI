@@ -1,0 +1,19 @@
+
+package com.warehouseai.packing.enums;
+
+public enum PackingEventType {
+
+    TOTE_DETECTED,
+    ORDER_LOADED,
+    BOX_DETECTED,
+    PACKING_STARTED,
+    PRODUCT_TRANSFER_DETECTED,
+    DISCREPANCY_DETECTED,
+    HUMAN_REVIEW_STARTED,
+    ORDER_CONFIRMED,
+    ORDER_CORRECTED,
+    ORDER_ESCALATED,
+    SUPERVISOR_RESOLVED,
+    SESSION_CLOSED
+
+}
