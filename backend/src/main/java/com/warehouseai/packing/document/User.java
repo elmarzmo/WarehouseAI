@@ -9,11 +9,13 @@ import org.springframework.data.mongodb.core.mapping.Document;
 
 import com.warehouseai.packing.enums.UserRole;
 
-import lombok.Data;
+import lombok.Getter;
 import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 
-@Data 
+@Getter 
+@Setter  
 @NoArgsConstructor 
 @Document(collection = "users")
 public class User {
