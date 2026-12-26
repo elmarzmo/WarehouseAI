@@ -1,4 +1,4 @@
-package com.warehouseai.packing.dto;
+package com.warehouseai.packing.dto.request;
 
 public class SubmitHumanReviewRequest {
     

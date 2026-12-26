@@ -1,4 +1,4 @@
-package com.warehouseai.packing.dto;
+package com.warehouseai.packing.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;

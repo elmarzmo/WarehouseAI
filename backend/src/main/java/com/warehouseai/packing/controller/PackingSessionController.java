@@ -9,7 +9,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.warehouseai.packing.document.PackingSession;
-import com.warehouseai.packing.dto.CreatePackingSessionRequest;
+import com.warehouseai.packing.dto.request.CreatePackingSessionRequest;
 import com.warehouseai.packing.service.PackingSessionService;
 
 import jakarta.validation.Valid;
