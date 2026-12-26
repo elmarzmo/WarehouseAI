@@ -63,4 +63,14 @@ public class PackingSessionController {
 
         }
 
+    @PostMapping("/{sessionId}/start-packing")
+        public ResponseEntity<PackingSession> startPacking(
+                @PathVariable String sessionId) {
+
+                PackingSession session =
+                        packingSessionService.startPacking(sessionId);
+
+                return ResponseEntity.ok(session);
+        }
+
 }
