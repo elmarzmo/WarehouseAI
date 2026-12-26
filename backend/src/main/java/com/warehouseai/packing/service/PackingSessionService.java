@@ -48,6 +48,25 @@ public class PackingSessionService {
     session.setStatus(PackingSessionStatus.READY_TO_PACK);
 
     return packingSessionRepository.save(session);
-}
+    }
+
+
+    public PackingSession startPacking(String sessionId) {
+
+    
+        PackingSession session = packingSessionRepository.findById(sessionId)
+        .orElseThrow(() -> new IllegalArgumentException( 
+                               "Packing session not found: " + sessionId));
+
+        if (session.getStatus() != PackingSessionStatus.READY_TO_PACK) {
+                throw new IllegalStateException(
+                        "Session must be READY_TO_PACK before packing starts");
+            }
+
+            session.setStatus(PackingSessionStatus.PACKING);
+
+            return packingSessionRepository.save(session);
+    }
+
 
 }
