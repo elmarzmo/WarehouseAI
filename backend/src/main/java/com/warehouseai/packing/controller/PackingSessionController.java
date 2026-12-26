@@ -11,8 +11,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.warehouseai.packing.document.PackingSession;
 import com.warehouseai.packing.dto.request.CreatePackingSessionRequest;
+import com.warehouseai.packing.dto.request.HumanReviewRequest;
 import com.warehouseai.packing.dto.request.IdentifyProductRequest;
 import com.warehouseai.packing.dto.request.IdentifyToteRequest;
+import com.warehouseai.packing.service.HumanReviewService;
 import com.warehouseai.packing.service.PackingSessionService;
 import com.warehouseai.packing.service.PackingVerificationService;
 import com.warehouseai.packing.service.ProductIdentificationService;
@@ -31,6 +33,7 @@ public class PackingSessionController {
     private final ToteIdentificationService toteIdentificationService;
     private final ProductIdentificationService productIdentificationService;
     private final PackingVerificationService packingVerificationService;
+    private final HumanReviewService humanReviewService;
 
 
     @PostMapping
@@ -103,6 +106,19 @@ public class PackingSessionController {
 
         return ResponseEntity.ok(session);
 
+        }
+   @PostMapping("/{sessionId}/human-review")
+        public ResponseEntity<PackingSession> reviewPacking(
+                @PathVariable String sessionId,
+                @Valid @RequestBody HumanReviewRequest request) {
+
+        PackingSession session = humanReviewService.reviewPacking(
+                sessionId,
+                request.getProductId(),
+                request.getConfirmedQuantity(),
+                request.getAction());
+
+        return ResponseEntity.ok(session);
         }
 
 }
