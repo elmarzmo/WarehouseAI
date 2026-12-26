@@ -33,4 +33,21 @@ public class PackingSessionService {
 
         return packingSessionRepository.save(session);
     }
+
+    public PackingSession readyToPack(String sessionId) {
+
+    PackingSession session = packingSessionRepository.findById(sessionId)
+            .orElseThrow(() -> new IllegalArgumentException(
+                    "Packing session not found: " + sessionId));
+
+    if (session.getStatus() != PackingSessionStatus.ORDER_LOADED) {
+        throw new IllegalStateException(
+                "Session must have an order loaded before packing");
+    }
+
+    session.setStatus(PackingSessionStatus.READY_TO_PACK);
+
+    return packingSessionRepository.save(session);
+}
+
 }
