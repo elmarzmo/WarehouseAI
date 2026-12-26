@@ -1,6 +1,8 @@
 
 package com.warehouseai.packing.controller;
 
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -131,6 +133,17 @@ public class PackingSessionController {
                 packingSessionService.getSessionById(sessionId);
 
         return ResponseEntity.ok(session);
+        }
+
+
+        @GetMapping("/station/{stationId}")
+        public ResponseEntity<List<PackingSession>> getSessionsByStationId(
+                @PathVariable String stationId) {
+
+        List<PackingSession> sessions =
+                packingSessionService.getSessionsByStationId(stationId);
+
+        return ResponseEntity.ok(sessions);
         }
 
 
