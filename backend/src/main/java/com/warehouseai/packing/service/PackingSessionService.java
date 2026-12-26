@@ -69,4 +69,12 @@ public class PackingSessionService {
     }
 
 
+    public PackingSession getSessionById(String sessionId) {
+
+        return packingSessionRepository.findById(sessionId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Packing session not found: " + sessionId));
+    }
+
+
 }
