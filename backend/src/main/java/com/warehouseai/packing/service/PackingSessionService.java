@@ -3,6 +3,7 @@ package com.warehouseai.packing.service;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.List;
 
 import org.springframework.stereotype.Service;
 
@@ -75,6 +76,17 @@ public class PackingSessionService {
                 .orElseThrow(() -> new IllegalArgumentException(
                         "Packing session not found: " + sessionId));
     }
+
+
+    public List<PackingSession> getSessionsByStationId(String stationId) {
+
+        if (stationId == null || stationId.isBlank()) {
+            throw new IllegalArgumentException("Station ID is required");
+        }
+
+        return packingSessionRepository.findByStationId(stationId.trim());
+    }
+
 
 
 }
