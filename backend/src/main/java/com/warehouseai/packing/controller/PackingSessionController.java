@@ -11,8 +11,10 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.warehouseai.packing.document.PackingSession;
 import com.warehouseai.packing.dto.request.CreatePackingSessionRequest;
+import com.warehouseai.packing.dto.request.IdentifyProductRequest;
 import com.warehouseai.packing.dto.request.IdentifyToteRequest;
 import com.warehouseai.packing.service.PackingSessionService;
+import com.warehouseai.packing.service.ProductIdentificationService;
 import com.warehouseai.packing.service.ToteIdentificationService;
 
 import jakarta.validation.Valid;
@@ -26,6 +28,8 @@ public class PackingSessionController {
     private final PackingSessionService packingSessionService;
 
     private final ToteIdentificationService toteIdentificationService;
+    private final ProductIdentificationService productIdentificationService;
+
 
     @PostMapping
     public ResponseEntity<PackingSession> createSession(
@@ -73,4 +77,17 @@ public class PackingSessionController {
                 return ResponseEntity.ok(session);
         }
 
+    @PostMapping("/{sessionId}/identify-product")
+    public ResponseEntity<PackingSession> identifyProduct(
+            @PathVariable String sessionId,
+            @Valid @RequestBody IdentifyProductRequest request) {
+
+        PackingSession session =
+                productIdentificationService.recordObservedProduct(
+                        sessionId,
+                        request.getProductId(),
+                        request.getObservedQuantity());
+
+        return ResponseEntity.ok(session);
+    }
 }
