@@ -3,6 +3,7 @@ package com.warehouseai.packing.controller;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
@@ -10,7 +11,9 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.warehouseai.packing.document.PackingSession;
 import com.warehouseai.packing.dto.request.CreatePackingSessionRequest;
+import com.warehouseai.packing.dto.request.IdentifyToteRequest;
 import com.warehouseai.packing.service.PackingSessionService;
+import com.warehouseai.packing.service.ToteIdentificationService;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -21,6 +24,8 @@ import lombok.RequiredArgsConstructor;
 public class PackingSessionController {
 
     private final PackingSessionService packingSessionService;
+
+    private final ToteIdentificationService toteIdentificationService;
 
     @PostMapping
     public ResponseEntity<PackingSession> createSession(
@@ -33,4 +38,29 @@ public class PackingSessionController {
                 .status(HttpStatus.CREATED)
                 .body(session);
     }
+
+    @PostMapping("/{sessionId}/identify-tote")
+    public ResponseEntity<PackingSession> identifyTote(
+            @PathVariable String sessionId,
+            @Valid @RequestBody IdentifyToteRequest request) {
+
+        PackingSession session =
+                toteIdentificationService.identifyTote(
+                        sessionId,
+                        request.getToteBarcode());
+
+        return ResponseEntity.ok(session);
+    }
+
+
+    @PostMapping("/{sessionId}/ready-to-pack")
+    public ResponseEntity<PackingSession> readyToPack(
+        @PathVariable String sessionId) {
+
+                PackingSession session =
+                packingSessionService.readyToPack(sessionId); 
+                return ResponseEntity.ok(session);
+
+        }
+
 }
