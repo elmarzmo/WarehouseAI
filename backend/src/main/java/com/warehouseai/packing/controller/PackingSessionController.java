@@ -14,6 +14,7 @@ import com.warehouseai.packing.dto.request.CreatePackingSessionRequest;
 import com.warehouseai.packing.dto.request.IdentifyProductRequest;
 import com.warehouseai.packing.dto.request.IdentifyToteRequest;
 import com.warehouseai.packing.service.PackingSessionService;
+import com.warehouseai.packing.service.PackingVerificationService;
 import com.warehouseai.packing.service.ProductIdentificationService;
 import com.warehouseai.packing.service.ToteIdentificationService;
 
@@ -29,6 +30,7 @@ public class PackingSessionController {
 
     private final ToteIdentificationService toteIdentificationService;
     private final ProductIdentificationService productIdentificationService;
+    private final PackingVerificationService packingVerificationService;
 
 
     @PostMapping
@@ -90,4 +92,17 @@ public class PackingSessionController {
 
         return ResponseEntity.ok(session);
     }
+    
+   @PostMapping("/{sessionId}/verify")
+        public ResponseEntity<PackingSession> verifyPacking(
+                @PathVariable String sessionId) {
+
+       
+                PackingSession session =
+                        packingVerificationService.verifyPacking(sessionId);
+
+        return ResponseEntity.ok(session);
+
+        }
+
 }
