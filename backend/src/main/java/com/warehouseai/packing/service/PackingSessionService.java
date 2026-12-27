@@ -89,4 +89,26 @@ public class PackingSessionService {
 
 
 
+    public PackingSession closeSession(String sessionId) {
+
+        PackingSession session = packingSessionRepository.findById(sessionId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "Packing session not found: " + sessionId));
+
+        if (session.getStatus() != PackingSessionStatus.VERIFIED
+                && session.getStatus() != PackingSessionStatus.ESCALATED) {
+
+            throw new IllegalStateException(
+                    "Session must be VERIFIED or ESCALATED before closing");
+        }
+
+        session.setStatus(PackingSessionStatus.SESSION_CLOSED);
+        session.setClosedAt(LocalDateTime.now());
+
+        return packingSessionRepository.save(session);
+    }
+
+
+
+
 }
