@@ -147,4 +147,15 @@ public class PackingSessionController {
         }
 
 
+        @PostMapping("/{sessionId}/close")
+        public ResponseEntity<PackingSession> closeSession(
+                @PathVariable String sessionId) {
+
+        PackingSession session =
+                packingSessionService.closeSession(sessionId);
+
+        return ResponseEntity.ok(session);
+        }
+
+
 }
