@@ -2,11 +2,13 @@
 package com.warehouseai.packing.service;
 
 import java.time.LocalDateTime;
+import java.util.Map;
 
 import org.springframework.stereotype.Service;
 
 import com.warehouseai.packing.document.PackingItem;
 import com.warehouseai.packing.document.PackingSession;
+import com.warehouseai.packing.enums.ActorType;
 import com.warehouseai.packing.enums.HumanReviewAction;
 import com.warehouseai.packing.enums.PackingSessionStatus;
 import com.warehouseai.packing.enums.VerificationResult;
@@ -19,6 +21,7 @@ import lombok.RequiredArgsConstructor;
 public class HumanReviewService {
 
     private final PackingSessionRepository packingSessionRepository;
+    private final PackingEventService packingEventService;
 
     public PackingSession reviewPacking(
             String sessionId,
@@ -111,6 +114,23 @@ public class HumanReviewService {
         session.getVerification().setFinalVerifiedAt(
                 LocalDateTime.now());
 
-        return packingSessionRepository.save(session);
-    }
+       PackingSession savedSession =
+                packingSessionRepository.save(session);
+
+        packingEventService.recordEvent(
+                savedSession,
+                "HUMAN_REVIEW",
+                ActorType.SYSTEM,
+                "Human review completed",
+                Map.of(
+                        "productId", productId,
+                        "confirmedQuantity", confirmedQuantity,
+                        "action", action.name(),
+                        "finalResult",
+                        savedSession.getVerification().getFinalResult().name(),
+                        "status", savedSession.getStatus().name()
+                ));
+
+        return savedSession;
+}
 }
