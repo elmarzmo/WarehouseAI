@@ -1,10 +1,13 @@
 
 package com.warehouseai.packing.service;
 
+import java.util.Map;
+
 import org.springframework.stereotype.Service;
 
 import com.warehouseai.packing.document.PackingItem;
 import com.warehouseai.packing.document.PackingSession;
+import com.warehouseai.packing.enums.ActorType;
 import com.warehouseai.packing.enums.IdentificationStatus;
 import com.warehouseai.packing.enums.PackingSessionStatus;
 import com.warehouseai.packing.repository.PackingSessionRepository;
@@ -16,6 +19,7 @@ import lombok.RequiredArgsConstructor;
 public class ProductIdentificationService {
 
     private final PackingSessionRepository packingSessionRepository;
+    private final PackingEventService packingEventService;
 
     public PackingSession recordObservedProduct(
             String sessionId,
@@ -64,6 +68,19 @@ public class ProductIdentificationService {
             session.getItems().add(unexpectedItem);
         }
 
-        return packingSessionRepository.save(session);
+        PackingSession savedSession =
+                packingSessionRepository.save(session);
+
+        packingEventService.recordEvent(
+                savedSession,
+                "PRODUCT_DETECTED",
+                ActorType.SYSTEM,
+                "Product observation recorded",
+                Map.of(
+                        "productId", productId,
+                        "observedQuantity", observedQuantity
+                ));
+
+        return savedSession;
     }
 }
