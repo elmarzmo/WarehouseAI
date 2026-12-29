@@ -1,11 +1,14 @@
 
 package com.warehouseai.packing.service;
 
+import java.util.Map;
+
 import org.springframework.stereotype.Service;
 
 import com.warehouseai.packing.document.PackingItem;
 import com.warehouseai.packing.document.PackingSession;
 import com.warehouseai.packing.document.Verification;
+import com.warehouseai.packing.enums.ActorType;
 import com.warehouseai.packing.enums.PackingSessionStatus;
 import com.warehouseai.packing.enums.VerificationResult;
 import com.warehouseai.packing.repository.PackingSessionRepository;
@@ -17,6 +20,7 @@ import lombok.RequiredArgsConstructor;
 public class PackingVerificationService {
 
     private final PackingSessionRepository packingSessionRepository;
+    private final PackingEventService packingEventService;
 
     public PackingSession verifyPacking(String sessionId) {
 
@@ -71,6 +75,23 @@ public class PackingVerificationService {
 
         session.setVerification(verification);
 
-        return packingSessionRepository.save(session);
+        PackingSession savedSession =
+                packingSessionRepository.save(session);
+
+        packingEventService.recordEvent(
+                savedSession,
+                "PACKING_VERIFIED",
+                ActorType.SYSTEM,
+                "Automated packing verification completed",
+                Map.of(
+                        "automatedResult",
+                        savedSession.getVerification().getAutomatedResult().name(),
+                        "finalResult",
+                        savedSession.getVerification().getFinalResult().name(),
+                        "status",
+                        savedSession.getStatus().name()
+                ));
+
+        return savedSession;
     }
 }
