@@ -35,6 +35,19 @@ public class HumanReviewService {
                     "Session must require human review");
         }
 
+        if (productId == null || productId.isBlank()) {
+            throw new IllegalArgumentException("Product ID is required");
+        }
+
+        if (confirmedQuantity == null || confirmedQuantity < 0) {
+            throw new IllegalArgumentException(
+                    "Confirmed quantity must be zero or greater");
+        }
+
+        if (action == null) {
+            throw new IllegalArgumentException("Review action is required");
+        }
+
         PackingItem item = session.getItems().stream()
                 .filter(p -> p.getProductId().equals(productId))
                 .findFirst()
@@ -47,30 +60,56 @@ public class HumanReviewService {
 
             item.setObservedQuantity(confirmedQuantity);
 
-            session.getVerification().setFinalResult(
-                    VerificationResult.HUMAN_CONFIRMED);
-
-            session.setStatus(PackingSessionStatus.VERIFIED);
-
         } else if (action == HumanReviewAction.CORRECTED_ORDER) {
 
+            item.setExpectedQuantity(confirmedQuantity);
             item.setObservedQuantity(confirmedQuantity);
-
-            session.getVerification().setFinalResult(
-                    VerificationResult.HUMAN_CONFIRMED);
-
-            session.setStatus(PackingSessionStatus.VERIFIED);
 
         } else if (action == HumanReviewAction.ESCALATED) {
 
             session.getVerification().setFinalResult(
                     VerificationResult.ESCALATED);
 
+            session.getVerification().setFinalVerifiedAt(
+                    LocalDateTime.now());
+
             session.setStatus(PackingSessionStatus.ESCALATED);
 
+            return packingSessionRepository.save(session);
         }
 
-        session.getVerification().setFinalVerifiedAt(LocalDateTime.now());
+        boolean allItemsMatch = true;
+
+        for (PackingItem packingItem : session.getItems()) {
+
+            if (packingItem.getExpectedQuantity() == null
+                    || packingItem.getObservedQuantity() == null
+                    || !packingItem.getExpectedQuantity()
+                            .equals(packingItem.getObservedQuantity())) {
+
+                allItemsMatch = false;
+                break;
+            }
+        }
+
+        if (allItemsMatch) {
+
+            session.getVerification().setFinalResult(
+                    VerificationResult.HUMAN_CONFIRMED);
+
+            session.setStatus(PackingSessionStatus.VERIFIED);
+
+        } else {
+
+            session.getVerification().setFinalResult(
+                    VerificationResult.DISCREPANCY);
+
+            session.setStatus(
+                    PackingSessionStatus.NEEDS_HUMAN_CHECK);
+        }
+
+        session.getVerification().setFinalVerifiedAt(
+                LocalDateTime.now());
 
         return packingSessionRepository.save(session);
     }
